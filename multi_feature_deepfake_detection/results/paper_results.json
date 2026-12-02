@@ -1,0 +1,51 @@
+{
+  "hardware": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
+  "device": "cpu",
+  "table_iii": [
+    {
+      "experiment": "Exp1_Residual_Only",
+      "params": 1077633,
+      "latency_ms": 256.467
+    },
+    {
+      "experiment": "Exp1_Frequency_Only",
+      "params": 454241,
+      "latency_ms": 63.687
+    },
+    {
+      "experiment": "Exp1_Content_Only",
+      "params": 1031193,
+      "latency_ms": 170.077
+    },
+    {
+      "experiment": "Exp2_Res_Freq",
+      "params": 1531489,
+      "latency_ms": 330.533
+    },
+    {
+      "experiment": "Exp2_Res_Content",
+      "params": 2108441,
+      "latency_ms": 455.515
+    },
+    {
+      "experiment": "Exp2_Freq_Content",
+      "params": 1485049,
+      "latency_ms": 231.98
+    },
+    {
+      "experiment": "Exp3_ThreeStream_Concat",
+      "params": 2562297,
+      "latency_ms": 501.015
+    },
+    {
+      "experiment": "Exp3_ThreeStream_CrossAttn",
+      "params": 7239161,
+      "latency_ms": 536.801
+    },
+    {
+      "experiment": "Exp3_ThreeStream_DualAttn",
+      "params": 2924315,
+      "latency_ms": 533.542
+    }
+  ]
+}

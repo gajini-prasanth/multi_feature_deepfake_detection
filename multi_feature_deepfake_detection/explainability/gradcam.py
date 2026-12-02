@@ -67,3 +67,60 @@ class MultiStreamGradCAM:
         for h in self._handles:
             h.remove()
         self._handles.clear()
+
+
+class CLIPViTGradCAM:
+    """Grad-CAM for CLIP ViT-based models (UnivFD ViT-L/14 and MFFI ViT-B/16)."""
+
+    def __init__(self, model: torch.nn.Module, layer_indices: tuple[int, int, int]) -> None:
+        self.model = model
+        self.layer_indices = layer_indices
+        self.activations: Dict[int, torch.Tensor] = {}
+        self._handles = []
+
+        # Locate encoder layers on either CLIPVisionModelWithProjection or CLIPVisionModel
+        vision = getattr(self.model.backbone, "vision_model", self.model.backbone)
+        layers = vision.encoder.layers
+        for idx in self.layer_indices:
+            self._handles.append(layers[idx].register_forward_hook(self._make_hook(idx)))
+
+    def _make_hook(self, idx: int):
+        def hook(_module, _inp, out):
+            tensor = out[0] if isinstance(out, tuple) else out
+            tensor.retain_grad()
+            self.activations[idx] = tensor
+        return hook
+
+    def generate(self, pil_image, fake_logit_fn) -> Dict[str, object]:
+        self.model.eval()
+        self.model.zero_grad(set_to_none=True)
+        with torch.enable_grad():
+            fake_logit = fake_logit_fn(pil_image)
+            fake_logit.backward()
+
+        cams: Dict[str, np.ndarray] = {}
+        names = ["early", "middle", "last"]
+        for name, idx in zip(names, self.layer_indices):
+            act = self.activations[idx][0]  # [1 + N_patches, C]
+            grad = self.activations[idx].grad[0]
+            patch_act = act[1:]
+            patch_grad = grad[1:]
+            n_patches = patch_act.shape[0]
+            grid = int(round(n_patches ** 0.5))
+
+            weights = patch_grad.mean(dim=0, keepdim=True)  # [1, C]
+            cam = F.relu((patch_act * weights).sum(dim=-1))  # [N_patches]
+            cam = cam.view(1, 1, grid, grid)
+            cam = F.interpolate(cam, size=(224, 224), mode="bilinear", align_corners=False)[0, 0]
+            cam_np = cam.detach().cpu().numpy()
+            cam_np = (cam_np - cam_np.min()) / (cam_np.max() - cam_np.min() + 1e-8)
+            cams[name] = cam_np
+
+        combined = np.mean([cams["early"], cams["middle"], cams["last"]], axis=0)
+        combined = (combined - combined.min()) / (combined.max() - combined.min() + 1e-8)
+        return {"cams": cams, "combined_cam": combined}
+
+    def close(self) -> None:
+        for h in self._handles:
+            h.remove()
+        self._handles.clear()

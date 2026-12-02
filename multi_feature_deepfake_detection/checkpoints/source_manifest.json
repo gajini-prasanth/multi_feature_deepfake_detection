@@ -1,0 +1,16 @@
+{
+  "track_a": {
+    "name": "UniversalFakeDetect (UnivFD)",
+    "source": "https://github.com/WisconsinAIVision/UniversalFakeDetect",
+    "backbone": "openai/clip-vit-large-patch14",
+    "weights_path": "E:\\GitHub\\multi_feature_deepfake_detection\\models\\pretrained\\univfd_diffusion\\fc_weights.pth",
+    "sha256": "beb9ee55b02e29697243d38e255a97d51d31d25b8be7cb0e0ece98d797abb0c7"
+  },
+  "track_b": {
+    "name": "MFFI (clip/complex/finetune/seed_42)",
+    "source": "https://huggingface.co/lucasoc/MFFI-Models",
+    "backbone": "openai/clip-vit-base-patch16",
+    "weights_path": "E:\\GitHub\\multi_feature_deepfake_detection\\models\\pretrained\\mffi\\clip\\complex\\finetune\\seed_42\\weights\\best.pth",
+    "sha256": "fc2cf12c947d17b8d4ccfbd8e5c15b577fa407ca262c5d527cc6714d8a5b1c77"
+  }
+}

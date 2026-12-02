@@ -5,7 +5,7 @@ import torch.nn.functional as F
 
 
 def _build_srm_kernels() -> torch.Tensor:
-    """Build 30 high-pass SRM 5x5 kernels (Fridrich & Kodovsky, 2012)."""
+    """Build 30 SRM-style 5x5 high-pass kernels (26 distinct patterns + 4 repeated 3x3 square kernels)."""
     kernels = []
 
     # 1st-order edge filters (8 directions)

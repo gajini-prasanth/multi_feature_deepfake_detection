@@ -2,19 +2,27 @@ import json
 import sys
 from pathlib import Path
 
-import cv2
 import numpy as np
 import streamlit as st
 import torch
+from PIL import Image
+from torchvision import transforms
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from data.augmentation import get_val_transforms
-from explainability.gradcam import MultiStreamGradCAM, overlay_heatmap
-from models.ai_image_detector import AIImageDetector
-from models.deepfake_detector import DeepfakeDetector
+from explainability.gradcam import CLIPViTGradCAM, overlay_heatmap
+from models.pretrained_model_manager import PretrainedModelManager
+
+UNIVFD_TRANSFORM = transforms.Compose([
+    transforms.CenterCrop(224),
+    transforms.ToTensor(),
+    transforms.Normalize(
+        mean=(0.48145466, 0.4578275, 0.40821073),
+        std=(0.26862954, 0.26130258, 0.27577711),
+    ),
+])
 
 
 st.set_page_config(page_title="Multi-Feature Deepfake & AI Image Detector", layout="wide")
@@ -24,63 +32,35 @@ task = st.sidebar.radio(
     "Select Detection Track",
     ["Track A: AI-Generated Image Detection", "Track B: Deepfake Face Detection"],
 )
-default_ckpt = (
-    PROJECT_ROOT / "checkpoints" / "best_ai_detector.pt"
-    if "Track A" in task
-    else PROJECT_ROOT / "checkpoints" / "best_deepfake_detector.pt"
-)
-ckpt_path = st.sidebar.text_input("Checkpoint Path", value=str(default_ckpt))
 threshold = st.sidebar.slider("Decision Threshold", 0.1, 0.9, 0.5, 0.05)
 uncertain_margin = st.sidebar.slider("Uncertain Margin (+/-)", 0.0, 0.25, 0.10, 0.05)
 
 
 @st.cache_resource
-def load_model(track_name: str, checkpoint: str):
-    ckpt_file = Path(checkpoint)
-    if not ckpt_file.exists():
-        return None, None
-    cls = AIImageDetector if "Track A" in track_name else DeepfakeDetector
-    model = cls(streams=["residual", "frequency", "content"], fusion_type="cross_attention")
-    state = torch.load(ckpt_file, map_location="cpu")
-    model.load_state_dict(state["model_state_dict"])
-    model.eval()
-    return model, state
+def get_pretrained_model(track_name: str):
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    if "Track A" in track_name:
+        return PretrainedModelManager.load_track_a(device=device)
+    return PretrainedModelManager.load_track_b(device=device)
 
 
-model, ckpt_meta = load_model(task, ckpt_path)
-if model is None:
-    st.error(
-        f"Trained checkpoint not found at `{ckpt_path}`. "
-        "Inference is disabled so random/untrained weights are never used. "
-        "Please train the model first using `training/train.py` or `training/train_deepfake.py`."
-    )
+try:
+    model, meta = get_pretrained_model(task)
+    st.sidebar.success(f"Loaded: {meta['name']}")
+    st.sidebar.info(f"Source: {meta['source']} | Input: {meta['input_size']}")
+except Exception as exc:
+    st.error(f"Failed to load pretrained model: {exc}")
     st.stop()
-
-st.sidebar.success(f"Loaded checkpoint: {Path(ckpt_path).name}")
-if isinstance(ckpt_meta, dict) and "epoch" in ckpt_meta:
-    st.sidebar.info(f"Epoch: {ckpt_meta['epoch']} | Val Metrics: {ckpt_meta.get('val_metrics', {})}")
 
 uploaded = st.file_uploader("Upload an image (JPG/PNG)", type=["jpg", "jpeg", "png", "webp"])
 
 if uploaded is not None:
-    file_bytes = np.asarray(bytearray(uploaded.read()), dtype=np.uint8)
-    bgr = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
-    if bgr is None:
-        st.error("Could not decode the uploaded image.")
-        st.stop()
-    rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-    rgb_224 = cv2.resize(rgb, (224, 224), interpolation=cv2.INTER_AREA)
-
-    tensor = get_val_transforms(224)(image=rgb_224)["image"].unsqueeze(0)
-    with torch.inference_mode():
-        fake_prob = float(torch.sigmoid(model(tensor)["logits"]).item())
-
-    cam_gen = MultiStreamGradCAM(model)
-    result = cam_gen.generate(tensor)
-    cam_gen.close()
-
+    pil_img = Image.open(uploaded).convert("RGB")
+    rgb_224 = np.asarray(pil_img.resize((224, 224)), dtype=np.uint8)
+    fake_prob = model.predict_pil(pil_img)
     real_prob = 1.0 - fake_prob
     confidence = max(fake_prob, real_prob)
+
     if abs(fake_prob - threshold) < uncertain_margin:
         pred_label = "Uncertain"
     elif fake_prob >= threshold:
@@ -88,17 +68,43 @@ if uploaded is not None:
     else:
         pred_label = "Real / Authentic"
 
-    st.subheader(f"Prediction: {pred_label} (Confidence: {confidence:.2%} | P(Fake)={fake_prob:.2%})")
+    st.subheader(f"Prediction: {pred_label} (Confidence: {confidence:.2%})")
+
+    if "Track A" in task:
+        cam_gen = CLIPViTGradCAM(model, layer_indices=(5, 11, 23))
+
+        def logit_fn(img):
+            w, h = img.size
+            if w < 224 or h < 224:
+                img = img.resize((max(w, 224), max(h, 224)), Image.BICUBIC)
+            pv = UNIVFD_TRANSFORM(img).unsqueeze(0).to(next(model.parameters()).device)
+            embeds = model.backbone(pixel_values=pv).image_embeds
+            return model.fc(embeds).squeeze()
+    else:
+        cam_gen = CLIPViTGradCAM(model, layer_indices=(2, 5, 11))
+
+        def logit_fn(img):
+            gray = np.asarray(img.convert("L").resize((224, 224)), dtype=np.float32) / 255.0
+            t = torch.from_numpy(gray).unsqueeze(0).unsqueeze(0)
+            fft = torch.fft.fft2(t, norm="ortho")
+            cin = torch.cat([fft.real, fft.imag], dim=1).to(next(model.parameters()).device)
+            pooled = model.backbone(pixel_values=cin).pooler_output
+            return model.classifier(pooled)[0, 1]
+
+    cam_res = cam_gen.generate(pil_img, logit_fn)
+    cam_gen.close()
+
     cols = st.columns(5)
     cols[0].image(rgb_224, caption="Original (224x224)", use_container_width=True)
-    cols[1].image(overlay_heatmap(rgb_224, result["cams"]["residual"]), caption="Residual Grad-CAM", use_container_width=True)
-    cols[2].image(overlay_heatmap(rgb_224, result["cams"]["frequency"]), caption="Frequency Grad-CAM", use_container_width=True)
-    cols[3].image(overlay_heatmap(rgb_224, result["cams"]["content"]), caption="Content/Edge Grad-CAM", use_container_width=True)
-    cols[4].image(overlay_heatmap(rgb_224, result["combined_cam"]), caption="Combined Grad-CAM", use_container_width=True)
+    cols[1].image(overlay_heatmap(rgb_224, cam_res["cams"]["early"]), caption="Early-layer Grad-CAM", use_container_width=True)
+    cols[2].image(overlay_heatmap(rgb_224, cam_res["cams"]["middle"]), caption="Middle-layer Grad-CAM", use_container_width=True)
+    cols[3].image(overlay_heatmap(rgb_224, cam_res["cams"]["last"]), caption="Last-layer Grad-CAM", use_container_width=True)
+    cols[4].image(overlay_heatmap(rgb_224, cam_res["combined_cam"]), caption="Combined Grad-CAM", use_container_width=True)
 
     report = {
         "track": task,
-        "checkpoint": str(ckpt_path),
+        "model": meta["name"],
+        "source": meta["source"],
         "prediction": pred_label,
         "confidence": round(confidence, 4),
         "fake_probability": round(fake_prob, 4),

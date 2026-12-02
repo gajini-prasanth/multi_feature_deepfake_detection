@@ -1,0 +1,65 @@
+{
+  "organika_sdxl": {
+    "accuracy": 0.4,
+    "precision": 0.3076923076923077,
+    "recall": 0.16,
+    "f1": 0.21052631578947367,
+    "roc_auc": 0.32,
+    "average_precision": 0.39100324331512926,
+    "sensitivity": 0.16,
+    "specificity": 0.64,
+    "confusion_matrix": [
+      [
+        32,
+        18
+      ],
+      [
+        42,
+        8
+      ]
+    ],
+    "license": "Apache-2.0 (Organika/sdxl-detector)"
+  },
+  "haywoodsloan_ai": {
+    "accuracy": 0.33,
+    "precision": 0.09523809523809523,
+    "recall": 0.04,
+    "f1": 0.056338028169014086,
+    "roc_auc": 0.1824,
+    "average_precision": 0.34526467759797663,
+    "sensitivity": 0.04,
+    "specificity": 0.62,
+    "confusion_matrix": [
+      [
+        31,
+        19
+      ],
+      [
+        48,
+        2
+      ]
+    ],
+    "license": "MIT (haywoodsloan/ai-image-detector-deploy)"
+  },
+  "univfd_diffusion_2k": {
+    "accuracy": 0.95,
+    "precision": 0.9787234042553191,
+    "recall": 0.92,
+    "f1": 0.9484536082474226,
+    "roc_auc": 0.9864,
+    "average_precision": 0.9895846804714057,
+    "sensitivity": 0.92,
+    "specificity": 0.98,
+    "confusion_matrix": [
+      [
+        49,
+        1
+      ],
+      [
+        4,
+        46
+      ]
+    ],
+    "license": "MIT + Hemg/AI-Generated-vs-Real-Images-Datasets (1k+1k)"
+  }
+}

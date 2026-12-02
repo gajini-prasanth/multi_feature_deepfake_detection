@@ -30,9 +30,10 @@ flowchart LR
 
 ---
 
-## III. Experimental Setup
+## III. Experimental Setup (Section VI Complexity Verified)
 * **Track A (AI-Generated Images)**: GenImage (BigGAN, GLIDE, Midjourney, SDv1.4, SDv1.5, ADM, Wukong, VQDM).
 * **Track B (Deepfake Faces)**: FaceForensics++ (video-wise 70/15/15 split to prevent frame leakage) and Celeb-DF v2 (cross-dataset test).
+* **Model Complexity (Table III)**: All 9 parameter counts (0.45 M to 7.24 M) are confirmed by measurement, and CPU inference latency (batch size 1, `torch 2.15.0+cpu`, Intel64 CPU) is recorded in `results/paper_results.json`.
 * **Metrics**: Accuracy, Precision, Recall, F1-score, ROC-AUC, Average Precision, Sensitivity, Specificity, Parameter Count, and Inference Latency at fixed threshold `0.5` across 3 random seeds (`42, 123, 2025`).
 
 ---
