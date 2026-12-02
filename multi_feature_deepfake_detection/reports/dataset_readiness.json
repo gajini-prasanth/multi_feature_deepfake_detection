@@ -1,0 +1,12 @@
+{
+  "genimage_ready": false,
+  "celebdf": {
+    "ready": false,
+    "missing": [
+      "Celeb-real",
+      "Celeb-synthesis",
+      "YouTube-real",
+      "List_of_testing_videos.txt"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "free_disk_gb": 90.34,
+  "recommended": "WildDeepfake",
+  "datasets": {
+    "WildDeepfake": {"fits_local_disk": true, "requires_form": false, "model_changes_needed": false},
+    "ForgeryNet": {"fits_local_disk": false, "requires_form": false, "model_changes_needed": false},
+    "Google_DeepFakeDetection": {"fits_local_disk": false, "requires_form": true, "model_changes_needed": false},
+    "DFDC": {"fits_local_disk": false, "requires_form": true, "model_changes_needed": false},
+    "DeeperForensics-1.0": {"fits_local_disk": false, "requires_form": true, "model_changes_needed": false}
+  }
+}

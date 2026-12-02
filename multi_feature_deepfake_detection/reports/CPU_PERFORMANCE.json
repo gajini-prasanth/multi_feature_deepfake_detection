@@ -1,0 +1,8 @@
+{
+  "device": "cpu",
+  "genimage_samples": 0,
+  "ffpp_train_samples": 8680,
+  "ffpp_val_samples": 2172,
+  "deepfake_detector_loss": 0.7649,
+  "deepfake_detector_latency_ms_b1": 396.38
+}

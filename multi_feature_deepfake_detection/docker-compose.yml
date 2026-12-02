@@ -1,0 +1,17 @@
+services:
+  forensics:
+    build: .
+    container_name: multi_feature_forensics
+    mem_limit: 5g
+    cpus: 4.0
+    environment:
+      - OMP_NUM_THREADS=4
+      - MKL_NUM_THREADS=4
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./datasets:/app/datasets
+      - ./checkpoints:/app/checkpoints
+      - ./results:/app/results
+      - ./reports:/app/reports
+      - ./outputs:/app/outputs

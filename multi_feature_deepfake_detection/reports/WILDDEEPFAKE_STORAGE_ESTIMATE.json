@@ -1,0 +1,8 @@
+{
+  "free_disk_gb": 90.34,
+  "os_reserve_gb": 20.0,
+  "safe_budget_gb": 70.34,
+  "wilddeepfake_compressed_est_gb": 6.0,
+  "wilddeepfake_extracted_est_gb": 12.0,
+  "fits_safe_budget": true
+}

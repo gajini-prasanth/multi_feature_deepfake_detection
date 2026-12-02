@@ -1,0 +1,55 @@
+{
+  "repo": "xingjunm/WildDeepfake",
+  "shards": {
+    "deepfake_in_the_wild/real_train/1.tar.gz": {
+      "bytes": 29532160,
+      "sha256": "fd05f907ee99df1b5524c90926bb3a990036018d4385875b2e57bbd463382870"
+    },
+    "deepfake_in_the_wild/real_train/101.tar.gz": {
+      "bytes": 6051840,
+      "sha256": "e5eafee3b55137f74a5eaa629f82cd2bdf3842ef1f7ba43bfb22a66a8fa94002"
+    },
+    "deepfake_in_the_wild/fake_train/1.tar.gz": {
+      "bytes": 112486400,
+      "sha256": "f50ea6dbcacef33ab74990a81d5de33d332635a4312f75abd9020da2b7ad81eb"
+    },
+    "deepfake_in_the_wild/fake_train/10.tar.gz": {
+      "bytes": 8949760,
+      "sha256": "03df6ef8330ca34e444320ca648ce159d9d583e60fb43472832a0555e0cff572"
+    },
+    "deepfake_in_the_wild/real_test/104.tar.gz": {
+      "bytes": 95498240,
+      "sha256": "cac932dacefed6aea10c85baf82eafe19e1582ae6d95be5750c95cafc7c5c530"
+    },
+    "deepfake_in_the_wild/real_test/12.tar.gz": {
+      "bytes": 80558080,
+      "sha256": "c2c799120c065587fe794c90e46b99cdb4eec770a4813dd21ab4ddbc45b4e154"
+    },
+    "deepfake_in_the_wild/fake_test/1.tar.gz": {
+      "bytes": 69683200,
+      "sha256": "42bafbe8db9b5c1ff413a1685a345593ee5d4fbb243cb71e5684e809da5d9732"
+    },
+    "deepfake_in_the_wild/fake_test/10.tar.gz": {
+      "bytes": 14592000,
+      "sha256": "2163353934da635b71a8c474d375df38c1ff1f5023aec01e9e96419e3279dda7"
+    }
+  },
+  "splits": {
+    "real_train": {
+      "sequences": 14,
+      "images": 4270
+    },
+    "fake_train": {
+      "sequences": 22,
+      "images": 2663
+    },
+    "real_test": {
+      "sequences": 26,
+      "images": 2936
+    },
+    "fake_test": {
+      "sequences": 6,
+      "images": 1387
+    }
+  }
+}

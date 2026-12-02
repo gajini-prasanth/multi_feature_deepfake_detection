@@ -1,0 +1,41 @@
+{
+  "note": "WildDeepfake CPU smoke test (32 train, 16 val, 2 epochs, seed 42) - NOT research accuracy",
+  "resume_next_epoch": 3,
+  "duration_sec": 73.91,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.5816439613699913,
+      "train_acc": 0.6875,
+      "val_loss": 0.6170107126235962,
+      "val_acc": 0.5625
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.2938154265284538,
+      "train_acc": 0.90625,
+      "val_loss": 0.6871169060468674,
+      "val_acc": 0.5
+    }
+  ],
+  "val_metrics": {
+    "accuracy": 0.5625,
+    "precision": 0.5333333333333333,
+    "recall": 1.0,
+    "f1": 0.6956521739130435,
+    "roc_auc": 1.0,
+    "average_precision": 1.0,
+    "sensitivity": 1.0,
+    "specificity": 0.125,
+    "confusion_matrix": [
+      [
+        1,
+        7
+      ],
+      [
+        0,
+        8
+      ]
+    ]
+  }
+}

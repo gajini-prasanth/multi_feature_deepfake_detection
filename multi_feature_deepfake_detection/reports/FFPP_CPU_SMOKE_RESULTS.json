@@ -1,0 +1,41 @@
+{
+  "note": "CPU pipeline smoke test (32 train, 16 val, 2 epochs) - NOT research accuracy",
+  "sha256_overlap": 0,
+  "duration_sec": 75.55,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.7218050360679626,
+      "train_acc": 0.4375,
+      "val_loss": 0.6857953369617462,
+      "val_acc": 0.5
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6775316298007965,
+      "train_acc": 0.5625,
+      "val_loss": 0.7161607444286346,
+      "val_acc": 0.5
+    }
+  ],
+  "val_metrics": {
+    "accuracy": 0.5,
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6666666666666666,
+    "roc_auc": 0.765625,
+    "average_precision": 0.8366529304029304,
+    "sensitivity": 1.0,
+    "specificity": 0.0,
+    "confusion_matrix": [
+      [
+        0,
+        8
+      ],
+      [
+        0,
+        8
+      ]
+    ]
+  }
+}

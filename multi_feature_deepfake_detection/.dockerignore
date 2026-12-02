@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+datasets/
+data/train/
+eval_set/
+checkpoints/
+results/
+reports/
+outputs/gradcam_samples/
+.git/
