@@ -1,7 +1,7 @@
 {
   "device": "cpu",
-  "model_load_ms": 113.24,
+  "model_load_ms": 70.62,
   "trainable_parameters": 7239161,
-  "latency_ms_per_image_b1": 445.96,
-  "latency_ms_per_image_b4": 421.68
+  "latency_ms_per_image_b1": 346.16,
+  "latency_ms_per_image_b4": 354.98
 }
