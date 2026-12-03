@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.coverage
+.pytest_cache/
+.venv/
+datasets/
+data/train/
+eval_set/
+checkpoints/
+outputs/gradcam_samples/
