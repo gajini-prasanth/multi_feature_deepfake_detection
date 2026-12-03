@@ -1,0 +1,41 @@
+{
+  "note": "Balanced WildFake-Sample CPU smoke test (16+16 train, 8+8 val, batch_size=4, 2 epochs, seed 42)",
+  "duration_sec": 97.74,
+  "resume_next_epoch": 3,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.46088251657783985,
+      "train_acc": 0.8125,
+      "val_loss": 0.6189103573560715,
+      "val_acc": 0.5625
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.39851483702659607,
+      "train_acc": 0.875,
+      "val_loss": 0.49945737794041634,
+      "val_acc": 0.6875
+    }
+  ],
+  "val_metrics": {
+    "accuracy": 0.6875,
+    "precision": 0.6153846153846154,
+    "recall": 1.0,
+    "f1": 0.7619047619047619,
+    "roc_auc": 0.890625,
+    "average_precision": 0.8338789682539682,
+    "sensitivity": 1.0,
+    "specificity": 0.375,
+    "confusion_matrix": [
+      [
+        3,
+        5
+      ],
+      [
+        0,
+        8
+      ]
+    ]
+  }
+}

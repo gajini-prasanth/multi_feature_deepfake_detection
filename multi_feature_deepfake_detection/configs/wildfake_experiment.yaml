@@ -1,0 +1,24 @@
+experiment:
+  name: track_a_wildfake_sample
+  dataset: buxtcodes/WildFake-Sample
+  seeds: [42, 123, 2025]
+  image_size: 224
+
+model:
+  architecture: AIImageDetector
+  streams: [residual, frequency, content]
+  fusion_type: cross_attention
+  feature_dim: 256
+  num_heads: 8
+  fusion_layers: 2
+  dropout: 0.3
+
+training:
+  optimizer: AdamW
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  epochs: 30
+  batch_size: 32
+  use_amp: true
+  contrastive_weight: 0.1
+  temperature: 0.07
